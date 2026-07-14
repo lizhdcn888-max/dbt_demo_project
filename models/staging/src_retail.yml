@@ -1,0 +1,7 @@
+sources:
+  - name: raw_retail
+    database: raw_store_data
+    schema: landing_zone
+    tables:
+      - name: customers
+      - name: orders
