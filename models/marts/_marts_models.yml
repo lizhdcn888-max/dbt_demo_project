@@ -1,0 +1,32 @@
+ models:
+ # =========================================================================
+  # MARTS / ANALYTICS LAYER
+  # =========================================================================
+  - name: fct_orders
+    description: "Flattened fact table combining order transactions with customer profile attributes."
+    columns:
+      - name: order_id
+        description: "The unique primary key for the order."
+        tests:
+          - unique
+          - not_null
+
+      - name: customer_id
+        description: "Foreign key linking back to stg_customers."
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_customers')
+                field: customer_id
+
+      - name: order_status
+        description: "The current fulfillment status of the order (e.g., placed, shipped, completed)."
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['placed', 'shipped', 'completed', 'returned', 'fail'] # Adjust to match your exact business values
+                quote: true
+
+      - name: order_amount
+        description: "The total monetary value of the order."

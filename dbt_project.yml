@@ -31,8 +31,12 @@ clean-targets:         # directories to be removed by `dbt clean`
 # files using the `{{ config(...) }}` macro.
 models:
   dbt_demo_project:
-    # Both folders MUST be indented under your project name!
+    # Shifted 2 spaces to the right
     staging:
       +materialized: view
+      +schema: staging
+      
+    # Shifted 2 spaces to the right
     marts:
       +materialized: table
+      +schema: marts

@@ -1,0 +1,31 @@
+models:
+  - name: stg_customers
+    description: "Cleaned and standardized customer records."
+    columns:
+      - name: customer_id
+        description: "Primary key for customers."
+        tests:
+          - unique
+          - not_null
+
+  - name: stg_orders
+    description: "Cleaned and standardized order transactional records."
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - order_id
+            - customer_id
+    columns:
+      - name: order_id
+        tests:
+          - unique
+          - not_null
+
+      - name: customer_id
+        tests:
+          - not_null
+          # This will flag our mock data issue where customer_id 5 is missing!
+          - relationships:
+              arguments:
+                to: ref('stg_customers')
+                field: customer_id

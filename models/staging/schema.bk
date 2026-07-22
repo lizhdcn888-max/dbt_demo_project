@@ -1,0 +1,61 @@
+models:
+  # =========================================================================
+  # STAGING LAYER
+  # =========================================================================
+  - name: stg_customers
+    description: "Cleaned and cast customer profile data."
+    columns:
+      - name: customer_id
+        description: "The unique primary key for each customer."
+        tests:
+          - unique
+          - not_null
+
+  - name: stg_orders
+    description: "Cleaned and cast order transaction records."
+    columns:
+      - name: order_id
+        description: "The unique primary key for each order."
+        tests:
+          - unique
+          - not_null
+      - name: customer_id
+        description: "Foreign key aligning to the customer who placed the order."
+        tests:
+          - not_null
+
+  # =========================================================================
+  # MARTS / ANALYTICS LAYER
+  # =========================================================================
+  - name: fct_orders
+    description: "Flattened fact table combining order transactions with customer profile attributes."
+    columns:
+      - name: order_id
+        description: "The unique primary key for the order."
+        tests:
+          - unique
+          - not_null
+
+      - name: customer_id
+        description: "Foreign key linking back to stg_customers."
+        tests:
+          - not_null
+          - relationships:
+              to: ref('stg_customers')
+              field: customer_id
+
+      - name: order_status
+        description: "The current fulfillment status of the order (e.g., placed, shipped, completed)."
+        tests:
+          - accepted_values:
+              values: ['placed', 'shipped', 'completed', 'returned', 'fail'] # Adjust to match your exact business values
+              quote: true
+
+      - name: order_amount
+        description: "The total monetary value of the order."
+
+
+#   Why this structure is production-grade:
+# Referential Integrity (relationships): It verifies that every customer_id in your final fct_orders table actually exists in your stg_customers table.
+# Value Guardrails (accepted_values): It ensures that your data pipelines will alert you if an unexpected or corrupted status enters your order status field.
+# Separation of Concerns: Keeping sources in sources.yml means if your raw data origin ever changes schemas or databases, you only have to change it in one place.

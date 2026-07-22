@@ -1,7 +1,27 @@
 sources:
   - name: raw_retail
-    database: raw_store_data
-    schema: landing_zone
+    description: "Raw transactional and customer data ingested directly into the landing zone."
+    database: raw_store_data # Updates if your Snowflake DB name differs
+    schema: landing_zone     # Updates if your Snowflake schema name differs
     tables:
       - name: customers
+        description: "Raw customer profile records."
+        columns:
+          - name: id
+            data_tests:
+              - unique
+              - not_null
+
       - name: orders
+        description: "Raw order transactions."
+        config:
+          loaded_at_field: cast(order_date as timestamp)
+          freshness:
+            warn_after: {count: 365, period: day}
+            error_after: {count: 1000, period: day}
+        columns:
+          - name: id
+            data_tests:
+              - unique
+              - not_null
+            
